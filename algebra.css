@@ -1,0 +1,232 @@
+:root {
+    --primary: #9f1239;
+    --group-bg: #fff1f2;
+}
+
+.introduction {
+    text-align: center;
+    line-height: 1.6;
+}
+
+.worked-examples {
+    padding: 18px;
+    margin: 20px 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+.worked-examples summary {
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.worked-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.worked-grid section {
+    min-width: 0;
+    padding: 14px;
+    background: var(--group-bg);
+    border-radius: 8px;
+}
+
+.worked-grid h2 {
+    margin-top: 0;
+    font-size: 1rem;
+}
+
+.curriculum-note,
+.topic-label {
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+#problem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.problem-card {
+    min-width: 0;
+    background: white;
+    break-inside: avoid;
+}
+
+.algebra-expression {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.algebra-model {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.variable-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 34px;
+    border: 2px solid #9f1239;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.unit-dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid #475569;
+    border-radius: 50%;
+    background: #e2e8f0;
+}
+
+.algebra-number-line {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 12px 0;
+}
+
+.answer-space {
+    height: 48px;
+    margin-top: 14px;
+    border-bottom: 1px solid #64748b;
+}
+
+.print-header {
+    display: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.student-answer {
+    margin-top: 16px;
+}
+
+.student-answer label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.student-answer input[type="text"],
+.student-answer input[type="number"] {
+    width: 100%;
+}
+
+.answer-hint {
+    display: block;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 6px 0;
+}
+
+.model-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.solution-choices {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.solution-choices legend {
+    font-weight: 600;
+}
+
+.solution-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.solution-values label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.answer-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #c2410c;
+    border-radius: 6px;
+    background: #fff7ed;
+}
+
+.answer-feedback:empty {
+    display: none;
+}
+
+.answer-feedback.correct {
+    border-color: #15803d;
+    background: #f0fdf4;
+}
+
+.worked-correction {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 8px;
+    font-size: 0.95rem;
+}
+
+#submit-answers-btn {
+    background: var(--primary);
+}
+
+#answer-summary {
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.print-only {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .worked-grid,
+    #problem-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container {
+        padding: 16px;
+    }
+}
+
+@media print {
+    .print-only {
+        display: block;
+    }
+
+    .introduction {
+        display: none;
+    }
+
+    .print-header {
+        display: block;
+    }
+
+    #problem-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
