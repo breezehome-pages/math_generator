@@ -1,0 +1,78 @@
+:root {
+    --primary: #7e22ce;
+    --group-bg: #faf5ff;
+}
+
+.introduction { text-align: center; line-height: 1.6; }
+.worked-examples {
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    line-height: 1.6;
+}
+.worked-examples summary { color: var(--primary); font-weight: 700; cursor: pointer; }
+.worked-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.worked-grid section { min-width: 0; padding: 14px; background: var(--group-bg); border-radius: 8px; }
+.worked-examples h2 { font-size: 1rem; }
+.worked-grid h2 { margin-top: 0; }
+.curriculum-note, .topic-label { color: #475569; font-size: 0.9rem; }
+#problem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.problem-card { min-width: 0; background: white; break-inside: avoid; }
+.question-prompt { margin: 8px 0; }
+.geometry { display: block; width: 100%; height: auto; margin: 10px auto; max-width: 440px; }
+.geometry text { font-family: 'Segoe UI', Arial, sans-serif; fill: #1f2937; }
+.angle-sector { fill: #ede9fe; stroke: #7e22ce; stroke-width: 1.5; }
+.baseline-ray { color: #1f2937; }
+.moving-ray { color: #b45309; }
+.unit-even { fill: #ddd6fe; stroke: #7e22ce; stroke-width: 1; }
+.unit-odd { fill: #f5f3ff; stroke: #7e22ce; stroke-width: 1; }
+.protractor-shell { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1; }
+.protractor-tick { stroke: #64748b; stroke-width: 0.8; }
+.geometry .outer-scale { fill: #6b21a8; font-size: 11px; }
+.geometry .inner-scale { fill: #0f766e; font-size: 11px; }
+.geometry .angle-measure { font-size: 17px; font-weight: 700; }
+.diagram-pair, .benchmark-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+figure { margin: 0; min-width: 0; }
+figcaption { text-align: center; font-weight: 600; }
+.match-overlay { margin-top: 12px; }
+.match-overlay .geometry { max-width: 240px; }
+.match-button { padding: 10px 14px; background: #475569; font-size: 0.95rem; }
+.construction-canvas { touch-action: none; cursor: crosshair; border: 1px solid var(--border); border-radius: 8px; }
+.construction-canvas:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.student-answer { margin-top: 12px; }
+.student-answer label { display: block; margin-bottom: 6px; }
+.student-answer select, .student-answer input { width: 100%; }
+.answer-space { min-height: 55px; margin-top: 14px; border-bottom: 1px solid #64748b; }
+.answer-feedback { margin-top: 12px; padding: 12px; border: 1px solid #c2410c; border-radius: 6px; background: #fff7ed; }
+.answer-feedback:empty { display: none; }
+.answer-feedback.correct { border-color: #15803d; background: #f0fdf4; }
+.worked-correction { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+#submit-answers-btn, #print-key-btn { background: var(--primary); }
+#close-key-btn { background: #475569; }
+#answer-summary { font-weight: 700; }
+#answer-key-dialog { box-sizing: border-box; width: min(900px, calc(100% - 32px)); max-height: 85vh; padding: 24px; border: 1px solid var(--border); border-radius: 10px; color: inherit; }
+#answer-key-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+#answer-key-title { color: var(--primary); }
+#answer-key-content .answer-item { padding: 16px 0; border-bottom: 1px solid var(--border); break-inside: avoid; }
+#answer-key-content .geometry { max-width: 380px; }
+[hidden] { display: none !important; }
+.print-header, .print-only { display: none; }
+
+@media (max-width: 640px) {
+    .worked-grid, #problem-grid { grid-template-columns: 1fr; }
+    .form-container { padding: 16px; }
+    #answer-key-dialog { padding: 16px; }
+}
+
+@media print {
+    .print-header, .print-only { display: block; }
+    .introduction { display: none; }
+    #problem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .problem-card:has(.protractor) { grid-column: 1 / -1; }
+    .geometry { break-inside: avoid; }
+    body:has(#answer-key-dialog[open]) .container > :not(#answer-key-dialog) { display: none !important; }
+    #answer-key-dialog[open] { position: static; width: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: visible; }
+    #answer-key-dialog::backdrop { background: transparent; }
+}

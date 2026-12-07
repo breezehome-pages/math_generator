@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 5 Angles</title>
+    <link rel="stylesheet" href="practice_page_common.css">
+    <link rel="stylesheet" href="angles.css">
+    <script src="practice_page_common.js" defer></script>
+    <script src="angles.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <nav class="no-print"><a href="index.html" class="btn-home">Home</a></nav>
+        <h1>Grade 5 Angles</h1>
+        <p class="introduction">Compare, estimate, measure, and construct angles up to 180°.</p>
+
+        <details class="worked-examples no-print" open>
+            <summary>Learn about angles with worked examples</summary>
+            <p>An angle measures the turn between two rays that meet at a <strong>vertex</strong>. Changing the lengths of the arms or turning the whole drawing keeps the angle's size the same.</p>
+            <div class="worked-grid">
+                <section>
+                    <h2>Compare by matching</h2>
+                    <div id="matching-example"></div>
+                    <p>These angles have the same opening. Match their vertices and starting arms to compare them. The longer arms do not make a larger angle.</p>
+                </section>
+                <section>
+                    <h2>Use an angle as a unit</h2>
+                    <div id="units-example"></div>
+                    <p>Four copies of this small angle fit into angle A without gaps or overlaps. Angle A measures <strong>4 units</strong>.</p>
+                </section>
+                <section>
+                    <h2>Estimate with benchmarks</h2>
+                    <div id="benchmarks-example" class="benchmark-grid"></div>
+                    <p>A right angle is 90° and a straight angle is 180°. An acute angle is smaller than 90°. An obtuse angle is between 90° and 180°. Compare an unfamiliar opening with a benchmark before measuring.</p>
+                </section>
+                <section>
+                    <h2>How a protractor works</h2>
+                    <div id="protractor-example"></div>
+                    <p>A straight angle is divided into <strong>180 equal degrees</strong>. Each small tick interval is 1°. The two scales let you start at zero on either side.</p>
+                    <ol>
+                        <li>Place the centre mark on the vertex.</li>
+                        <li>Line up the baseline with one arm.</li>
+                        <li>Use the scale that starts at <strong>0° on that arm</strong>.</li>
+                        <li>Read where the other arm crosses that scale. Here, start at the left-hand zero and read <strong>70°</strong>.</li>
+                    </ol>
+                </section>
+            </div>
+            <h2>Construct an angle</h2>
+            <p>Draw a starting ray and mark its vertex. Align the protractor's centre and zero line. Find the required degree mark on the scale starting at your ray's zero, make a mark, then draw a second ray from the vertex through that mark. Check your angle with the protractor.</p>
+            <p class="curriculum-note">Ontario Grade 5 <a href="https://www.dcp.edu.gov.on.ca/en/curriculum/elementary-mathematics/grades/g5-math/strand-e/e2">E2.3 and E2.4</a>: matching and comparing angles, measuring with non-standard units, explaining protractors, and estimating, measuring, and constructing angles up to 180°. Construction and measurement questions use multiples of 5°.</p>
+        </details>
+
+        <form id="angle-practice-form" class="form-container no-print">
+            <div class="form-group">
+                <label for="practice-mode">Practice mode</label>
+                <select id="practice-mode">
+                    <option value="worksheet">Printable worksheet</option>
+                    <option value="interactive">Answer in the app</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="question-type">Skill to practise</label>
+                <select id="question-type">
+                    <option value="mixed">Mixed practice</option>
+                    <option value="compare">Compare and match angles</option>
+                    <option value="units">Measure with angle units</option>
+                    <option value="estimate">Estimate with benchmarks</option>
+                    <option value="measure">Read a protractor</option>
+                    <option value="construct">Construct an angle</option>
+                    <option value="explain">Explain protractors</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="num-questions">Number of questions</label>
+                <input type="number" id="num-questions" min="1" max="30" step="1" value="12" required>
+            </div>
+            <div class="button-row">
+                <button type="submit" id="generate-btn">Generate</button>
+                <button type="button" id="answer-key-btn">Answer Key</button>
+                <button type="button" id="print-btn">Print</button>
+            </div>
+        </form>
+
+        <p class="print-header">Name ____________________ &nbsp; Date ____________________</p>
+        <p>Compare the marked openings. For measurements, start at the zero on the starting arm. For constructions, use the given ray and draw the second arm. You may also use a paper protractor.</p>
+        <p id="construction-hint" class="no-print">In the app, click or touch the protractor scale to place an arm, then drag to adjust. Keyboard: focus the diagram and use arrow keys (1°), Shift + arrow (5°), Home (0°), or End (180°). Construction answers within 2° are accepted.</p>
+        <p id="worksheet-status" class="no-print" role="status"></p>
+        <form id="angle-answer-form" novalidate>
+            <div id="problem-grid"></div>
+            <div id="answer-actions" class="button-row no-print" hidden>
+                <button type="submit" id="submit-answers-btn">Submit answers</button>
+            </div>
+            <p id="answer-summary" class="no-print" role="status" hidden></p>
+        </form>
+
+        <dialog id="answer-key-dialog" aria-labelledby="answer-key-title">
+            <h2 id="answer-key-title">Grade 5 Angles Answer Key</h2>
+            <div class="button-row no-print">
+                <button type="button" id="print-key-btn">Print answer key</button>
+                <button type="button" id="close-key-btn">Close</button>
+            </div>
+            <div id="answer-key-content"></div>
+        </dialog>
+    </main>
+</body>
+</html>
