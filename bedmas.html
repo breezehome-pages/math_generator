@@ -42,6 +42,12 @@
                     <h2>Fractions</h2>
                     <div id="fractions-example"></div>
                 </section>
+                <section>
+                    <h2>Add brackets to make an equality</h2>
+                    <p>Add brackets to make 4 + 3 × 2 = 14 true.</p>
+                    <p>Group the addition: (4 + 3) × 2 = 7 × 2 = 14.</p>
+                    <p>Keep every number and operation in its original order. More than one bracket placement may work.</p>
+                </section>
             </div>
             <p>For word problems, write an expression before calculating. Convert a percent to a decimal when needed: 25% = 0.25.</p>
             <p class="curriculum-note">Practises the order-of-operations component of <a href="https://www.dcp.edu.gov.on.ca/en/curriculum/elementary-mathematics/grades/g7-math/strand-b/b2">Ontario Grade 7 B2.1</a>. This unit uses non-negative whole numbers, decimals, and fractions, with small whole-number exponents.</p>
@@ -61,6 +67,7 @@
                     <option value="mixed">Mixed practice</option>
                     <option value="priority">Operation order and equal priority</option>
                     <option value="brackets">Brackets, including nested brackets</option>
+                    <option value="insert-brackets">Add brackets to make an equality</option>
                     <option value="exponents">Exponents</option>
                     <option value="decimals">Decimals</option>
                     <option value="fractions">Fractions</option>
@@ -79,8 +86,9 @@
         </form>
 
         <p class="print-header">Name ____________________ &nbsp; Date ____________________</p>
-        <p>Evaluate each expression. For word problems, write an expression and include units. Show one calculation per line.</p>
+        <p>Evaluate each expression. For word problems, write an expression and include units. For bracket challenges, add brackets to make the shown equality true. Show one calculation per line.</p>
         <p id="answer-hint">Give exact answers. You can use a whole number, a decimal, or a fraction such as 3/4 or 1 1/2.</p>
+        <p id="bracket-answer-hint" class="no-print" hidden>For bracket challenges, edit the left side using ( ). Keep the numbers and operations in order. Use * or × for multiplication, and / or ÷ for division.</p>
         <p id="worksheet-status" class="no-print" role="status"></p>
         <form id="bedmas-answer-form" novalidate>
             <div id="problem-grid"></div>

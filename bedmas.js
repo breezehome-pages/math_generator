@@ -3,6 +3,7 @@ let currentProblems = [];
 const topicNames = {
     priority: 'Operation order and equal priority',
     brackets: 'Brackets',
+    'insert-brackets': 'Add brackets to make an equality',
     exponents: 'Exponents',
     decimals: 'Decimals',
     fractions: 'Fractions',
@@ -36,7 +37,7 @@ function renderNumber(value) {
 }
 
 function renderExpression(tokens) {
-    const symbols = { '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ', '(': '(', ')': ')' };
+    const symbols = { '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ', '=': ' = ', '(': '(', ')': ')' };
     const content = tokens.map((token, index) => {
         if (token === '^') return '';
         if (typeof token === 'string') return symbols[token];
@@ -75,6 +76,11 @@ function solveBedmas(expression) {
         const end = open === -1 ? tokens.length : tokens.indexOf(')', open);
         if (end === -1) throw new Error('Unmatched brackets.');
         const start = open + 1;
+        // Students may include harmless extra brackets around a single number.
+        if (open !== -1 && end === start + 1) {
+            tokens.splice(open, 3, tokens[start]);
+            continue;
+        }
         let index = -1;
         for (const operators of ['^', '*/', '+-']) {
             for (let position = start; position < end; position++) {
@@ -106,7 +112,10 @@ function solveBedmas(expression) {
 }
 
 function renderSolution(problem) {
-    return `${problem.preparation ? `<p>${problem.preparation}</p>` : ''}<ol class="solution-steps">${problem.steps.map(step => `<li>${step.explanationHtml}${step.expressionHtml}</li>`).join('')}</ol><p><strong>Answer: ${renderNumber(problem.result)}${problem.unit ? ` ${problem.unit}` : ''}</strong></p>`;
+    const bracketSolution = problem.topic === 'insert-brackets'
+        ? `<p>One possible solution:</p>${renderExpression([...problem.solutionTokens, '=', problem.result])}`
+        : '';
+    return `${bracketSolution}${problem.preparation ? `<p>${problem.preparation}</p>` : ''}<ol class="solution-steps">${problem.steps.map(step => `<li>${step.explanationHtml}${step.expressionHtml}</li>`).join('')}</ol><p><strong>Answer: ${renderNumber(problem.result)}${problem.unit ? ` ${problem.unit}` : ''}</strong></p>`;
 }
 
 function makeBedmasProblem(topic, variant) {
@@ -134,6 +143,14 @@ function makeBedmasProblem(topic, variant) {
                 [a, '*', '(', b, '+', '(', c + d, '-', d, ')', ')'],
                 ['(', a, '+', b, ')', '*', '(', c, '+', d, ')'],
                 [a, '+', '(', b * c, '-', b, ')', '/', b]
+            ][variant % 4];
+            break;
+        case 'insert-brackets':
+            expression = [
+                ['(', a, '+', b, ')', '*', c],
+                [a + b + c, '-', '(', b, '+', c, ')'],
+                [a * (b + c), '/', '(', b, '+', c, ')'],
+                ['(', a, '+', b, ')', '*', '(', c, '+', d, ')']
             ][variant % 4];
             break;
         case 'exponents':
@@ -200,7 +217,47 @@ function makeBedmasProblem(topic, variant) {
         default: throw new Error('Unknown skill.');
     }
     const tokens = expression.map(token => typeof token === 'number' ? bedmasNumber(token) : token);
+    if (topic === 'insert-brackets') {
+        return { topic, tokens: tokens.filter(token => token !== '(' && token !== ')'), solutionTokens: tokens, prompt, unit, preparation, ...solveBedmas(tokens) };
+    }
     return { topic, tokens, prompt, unit, preparation, ...solveBedmas(tokens) };
+}
+
+function parseBracketAnswer(problem, response) {
+    // Tokenize a restricted arithmetic language; never execute student input as code.
+    const source = response.trim().replace(/−/g, '-').replace(/[×xX]/g, '*').replace(/÷/g, '/');
+    const pieces = source.match(/\d+|[()+\-*/]/g) || [];
+    if (source.length > 120 || pieces.join('') !== source.replace(/\s/g, '')) {
+        throw new Error('Enter the left side only, using the shown numbers and operations, spaces, and ( ).');
+    }
+    const tokens = [];
+    let originalIndex = 0;
+    let depth = 0;
+    let bracketCount = 0;
+    let needsNumber = true;
+    for (const piece of pieces) {
+        if (piece === '(' && needsNumber) {
+            depth++;
+            bracketCount++;
+        } else if (piece === ')' && !needsNumber && depth > 0) {
+            depth--;
+        } else {
+            const isNumber = /^\d+$/.test(piece);
+            if (needsNumber !== isNumber || (!isNumber && !['+', '-', '*', '/'].includes(piece))) {
+                throw new Error('Check the bracket pairs and put an operation between each pair of numbers.');
+            }
+            const original = problem.tokens[originalIndex++];
+            if (isNumber ? typeof original !== 'object' || Number(piece) !== original.numerator : piece !== original) {
+                throw new Error('Keep all the shown numbers and operations in the same order. Only add brackets.');
+            }
+            needsNumber = !needsNumber;
+        }
+        tokens.push(/^\d+$/.test(piece) ? bedmasNumber(Number(piece)) : piece);
+    }
+    if (depth !== 0 || needsNumber) throw new Error('Check that every opening bracket has a closing bracket and contains a complete expression.');
+    if (originalIndex !== problem.tokens.length) throw new Error('Keep all the shown numbers and operations in the same order. Only add brackets.');
+    if (bracketCount === 0) throw new Error('Add at least one pair of brackets to change the order of operations.');
+    return tokens;
 }
 
 function parseBedmasAnswer(text) {
@@ -223,12 +280,21 @@ function gradeBedmasAnswer(problem, response) {
     if (response.trim() === '') return { status: 'unanswered', message: 'Enter an answer, then submit again.' };
     let answer;
     try {
-        answer = parseBedmasAnswer(response);
-    } catch {
-        return { status: 'invalid', message: 'Use a whole number, an exact decimal, or a fraction such as 3/4 or 1 1/2. Use a positive denominator.' };
+        answer = problem.topic === 'insert-brackets'
+            ? solveBedmas(parseBracketAnswer(problem, response)).result
+            : parseBedmasAnswer(response);
+    } catch (error) {
+        return { status: 'invalid', message: problem.topic === 'insert-brackets' ? error.message : 'Use a whole number, an exact decimal, or a fraction such as 3/4 or 1 1/2. Use a positive denominator.' };
     }
     const correct = answer.numerator === problem.result.numerator && answer.denominator === problem.result.denominator;
     return { status: correct ? 'correct' : 'incorrect', message: correct ? 'Correct.' : 'Needs correction. Follow the worked steps, then try again.' };
+}
+
+function renderBedmasQuestion(problem) {
+    if (problem.topic === 'insert-brackets') {
+        return `Add brackets ( ) to the left side to make this equality true. Keep the numbers and operations in the same order.<br>${renderExpression([...problem.tokens, '=', problem.result])}`;
+    }
+    return problem.prompt || `Evaluate ${renderExpression(problem.tokens)}`;
 }
 
 function generateProblems() {
@@ -245,13 +311,17 @@ function generateProblems() {
 function renderBedmasProblems() {
     const interactive = document.getElementById('practice-mode').value === 'interactive';
     currentProblems.forEach((problem, index) => {
-        const prompt = problem.prompt || `Evaluate ${renderExpression(problem.tokens)}`;
+        const insertBrackets = problem.topic === 'insert-brackets';
+        const inputLabel = insertBrackets ? 'Left side with added brackets' : `Answer${problem.unit ? ` in ${problem.unit}` : ''}`;
+        const initialValue = insertBrackets ? problem.tokens.map(token => typeof token === 'object' ? numberText(token) : token).join(' ') : '';
         const response = interactive
-            ? `<div class="student-answer no-print"><label for="answer-${index}">Answer${problem.unit ? ` in ${problem.unit}` : ''}</label><input type="text" id="answer-${index}" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="answer-hint feedback-${index}" required><div id="feedback-${index}" class="answer-feedback" aria-live="polite"></div></div><div class="answer-space print-only"></div>`
+            ? `<div class="student-answer no-print"><label for="answer-${index}">${inputLabel}</label><input type="text" id="answer-${index}" value="${initialValue}" maxlength="${insertBrackets ? 120 : 40}" autocomplete="off" spellcheck="false" aria-describedby="${insertBrackets ? 'bracket-answer-hint' : 'answer-hint'} feedback-${index}" required><div id="feedback-${index}" class="answer-feedback" aria-live="polite"></div></div><div class="answer-space print-only"></div>`
             : '<div class="answer-space"></div>';
-        problem.questionHtml = `<div class="topic-label">${topicNames[problem.topic]}</div>${prompt}${response}`;
+        problem.questionHtml = `<div class="topic-label">${topicNames[problem.topic]}</div>${renderBedmasQuestion(problem)}${response}`;
     });
     renderProblemGrid(currentProblems);
+    document.getElementById('answer-hint').hidden = currentProblems.every(problem => problem.topic === 'insert-brackets');
+    document.getElementById('bracket-answer-hint').hidden = !interactive || !currentProblems.some(problem => problem.topic === 'insert-brackets');
     document.getElementById('answer-actions').hidden = !interactive;
     document.getElementById('answer-summary').hidden = !interactive;
     document.getElementById('answer-summary').textContent = '';
@@ -282,7 +352,7 @@ function submitBedmasAnswers(event) {
 
 function openAnswerKey() {
     if (currentProblems.length === 0) return;
-    const body = currentProblems.map((problem, index) => `<section class="answer-item"><p><strong>${index + 1}. ${topicNames[problem.topic]}</strong></p>${problem.prompt ? `<p>${problem.prompt}</p>` : ''}${renderExpression(problem.tokens)}<div class="answer-step">${renderSolution(problem)}</div></section>`).join('');
+    const body = currentProblems.map((problem, index) => `<section class="answer-item"><p><strong>${index + 1}. ${topicNames[problem.topic]}</strong></p>${renderBedmasQuestion(problem)}${problem.prompt ? renderExpression(problem.tokens) : ''}<div class="answer-step">${renderSolution(problem)}</div></section>`).join('');
     document.getElementById('answer-key-content').innerHTML = body;
     document.getElementById('answer-key-dialog').showModal();
 }
