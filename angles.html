@@ -14,6 +14,7 @@
         <nav class="no-print"><a href="index.html" class="btn-home">Home</a></nav>
         <h1>Grade 5 Angles</h1>
         <p class="introduction">Compare, estimate, measure, and construct angles up to 180°.</p>
+        <p class="drawing-entry no-print"><a href="angles.html?skill=draw&amp;mode=interactive">Phase 2: Draw angles from a numerical measure</a>. Draw from the given starting ray, use the optional protractor, and check your drawing. You can choose a target angle or practise random angles.</p>
 
         <details class="worked-examples no-print" open>
             <summary>Learn about angles with worked examples</summary>
@@ -48,7 +49,7 @@
             </div>
             <h2>Construct an angle</h2>
             <p>Draw a starting ray and mark its vertex. Align the protractor's centre and zero line. Find the required degree mark on the scale starting at your ray's zero, make a mark, then draw a second ray from the vertex through that mark. Check your angle with the protractor.</p>
-            <p class="curriculum-note">Ontario Grade 5 <a href="https://www.dcp.edu.gov.on.ca/en/curriculum/elementary-mathematics/grades/g5-math/strand-e/e2">E2.3 and E2.4</a>: matching and comparing angles, measuring with non-standard units, explaining protractors, and estimating, measuring, and constructing angles up to 180°. Construction and measurement questions use multiples of 5°.</p>
+            <p class="curriculum-note">Ontario Grade 5 <a href="https://www.dcp.edu.gov.on.ca/en/curriculum/elementary-mathematics/grades/g5-math/strand-e/e2">E2.3 and E2.4</a>: matching and comparing angles, measuring with non-standard units, explaining protractors, and estimating, measuring, and constructing angles up to 180°. Guided construction and measurement questions use multiples of 5°. Phase 2 drawing uses whole-degree targets from 1° to 180°.</p>
         </details>
 
         <form id="angle-practice-form" class="form-container no-print">
@@ -68,8 +69,13 @@
                     <option value="estimate">Estimate with benchmarks</option>
                     <option value="measure">Read a protractor</option>
                     <option value="construct">Construct an angle</option>
+                    <option value="draw">Phase 2: Draw from a measure</option>
                     <option value="explain">Explain protractors</option>
                 </select>
+            </div>
+            <div class="form-group" id="drawing-settings" hidden>
+                <label for="target-angle">Angle to draw in degrees (optional)</label>
+                <input type="number" id="target-angle" min="1" max="180" step="1" placeholder="Random, 1–180" disabled>
             </div>
             <div class="form-group">
                 <label for="num-questions">Number of questions</label>
@@ -84,7 +90,7 @@
 
         <p class="print-header">Name ____________________ &nbsp; Date ____________________</p>
         <p>Compare the marked openings. For measurements, start at the zero on the starting arm. For constructions, use the given ray and draw the second arm. You may also use a paper protractor.</p>
-        <p id="construction-hint" class="no-print">In the app, click or touch the protractor scale to place an arm, then drag to adjust. Keyboard: focus the diagram and use arrow keys (1°), Shift + arrow (5°), Home (0°), or End (180°). Construction answers within 2° are accepted.</p>
+        <p id="construction-hint" class="no-print">Guided construction: place an arm on the protractor scale. Phase 2: drag from O or click to place the second arm; show the protractor when you need it. Keyboard: focus the diagram and use arrow keys (1°), Shift + arrow (5°), Home (0°), or End (180°). Drawings within 2° of the target are accepted.</p>
         <p id="worksheet-status" class="no-print" role="status"></p>
         <form id="angle-answer-form" novalidate>
             <div id="problem-grid"></div>

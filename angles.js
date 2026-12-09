@@ -6,6 +6,7 @@ const topicNames = {
     estimate: 'Estimate with benchmarks',
     measure: 'Read a protractor',
     construct: 'Construct an angle',
+    draw: 'Phase 2: Draw from a measure',
     explain: 'Explain protractors'
 };
 const angleBenchmarks = [45, 90, 135, 180];
@@ -58,7 +59,7 @@ function protractorDrawing(degrees, baseline, showMeasure = false) {
     return `${opening}${raySvg(200, 195, 180, start, 'baseline-ray')}${degrees === null ? '' : raySvg(200, 195, 180, moving, 'moving-ray')}<circle cx="200" cy="195" r="3" fill="#1f2937"/><text x="200" y="215" text-anchor="middle" font-size="12">O</text>${showMeasure ? `<text class="angle-measure" x="200" y="238" text-anchor="middle">${degrees}°</text>` : ''}`;
 }
 
-function renderProtractor(degrees, baseline, { constructionIndex = null, showMeasure = false } = {}) {
+function renderProtractorScale() {
     // Both scales use the same physical ticks: the right-hand zero is the inner scale.
     const ticks = Array.from({ length: 181 }, (_, degree) => {
         const outside = anglePoint(200, 195, 165, degree);
@@ -68,18 +69,57 @@ function renderProtractor(degrees, baseline, { constructionIndex = null, showMea
         const labelOffset = degree === 0 || degree === 180 ? -8 : 3;
         return `<line class="protractor-tick" x1="${inside.x}" y1="${inside.y}" x2="${outside.x}" y2="${outside.y}"/>${degree % 10 === 0 ? `<text class="outer-scale" x="${outerLabel.x}" y="${outerLabel.y + labelOffset}" text-anchor="middle">${180 - degree}</text><text class="inner-scale" x="${innerLabel.x}" y="${innerLabel.y + labelOffset}" text-anchor="middle">${degree}</text>` : ''}`;
     }).join('');
+    return `<path class="protractor-shell" d="${sectorPath(200, 195, 165, 0, 180)}"/>${ticks}`;
+}
+
+function renderProtractor(degrees, baseline, { constructionIndex = null, showMeasure = false } = {}) {
     const interactive = constructionIndex !== null;
     const attributes = interactive
         ? `data-construction-index="${constructionIndex}" tabindex="0" role="slider" aria-label="Construct angle for question ${constructionIndex + 1}" aria-valuemin="0" aria-valuemax="180" aria-valuenow="${degrees ?? 0}" aria-valuetext="${degrees === null ? 'No second arm placed' : `${degrees} degrees`}" aria-describedby="construction-hint feedback-${constructionIndex}"`
         : `role="img" aria-label="A semicircular protractor with two scales and a starting arm pointing ${baseline}. Each small tick interval is one degree."`;
-    return `<svg class="geometry protractor${interactive ? ' construction-canvas' : ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 245" ${attributes}><path class="protractor-shell" d="${sectorPath(200, 195, 165, 0, 180)}"/>${ticks}<g data-angle-drawing>${protractorDrawing(degrees, baseline, showMeasure)}</g></svg>`;
+    return `<svg class="geometry protractor${interactive ? ' construction-canvas' : ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 245" ${attributes}>${renderProtractorScale()}<g data-angle-drawing>${protractorDrawing(degrees, baseline, showMeasure)}</g></svg>`;
+}
+
+function drawingTurnFromPoint(x, y, start) {
+    if (![x, y, start].every(Number.isFinite) || Math.hypot(x - 200, y - 200) < 25) return null;
+    const heading = Math.atan2(200 - y, x - 200) * 180 / Math.PI;
+    return ((heading - start + 540) % 360) - 180;
+}
+
+function drawingAngleFromPoint(x, y, start) {
+    const turn = drawingTurnFromPoint(x, y, start);
+    return turn === null ? null : Number(Math.abs(turn).toFixed(1));
+}
+
+function freeDrawingRays(start, endpoint) {
+    let second = '';
+    if (endpoint) {
+        const turn = drawingTurnFromPoint(endpoint.x, endpoint.y, start);
+        const heading = start + turn;
+        const length = Math.hypot(endpoint.x - 200, endpoint.y - 200);
+        const label = anglePoint(200, 200, Math.min(length + 14, 183), heading);
+        second = `${turn === 0 ? '' : `<path class="angle-sector" d="${sectorPath(200, 200, 38, Math.min(start, heading), Math.abs(turn))}"/>`}${raySvg(200, 200, length, heading, 'moving-ray')}<text x="${label.x}" y="${label.y}" text-anchor="middle" font-size="14">B</text>`;
+    }
+    const label = anglePoint(200, 200, 178, start);
+    return `${raySvg(200, 200, 155, start, 'baseline-ray')}${second}<circle cx="200" cy="200" r="4" fill="#1f2937"/><text x="187" y="219" font-size="14">O</text><text x="${label.x}" y="${label.y}" text-anchor="middle" font-size="14">A</text>`;
+}
+
+function renderFreeDrawing(problem, { index = null, solution = false } = {}) {
+    const endpoint = solution ? anglePoint(200, 200, 155, problem.start + problem.degrees) : index === null ? null : problem.drawing;
+    const degrees = endpoint ? drawingAngleFromPoint(endpoint.x, endpoint.y, problem.start) : null;
+    const lines = Array.from({ length: 19 }, (_, i) => { const at = 20 + i * 20; return `<line x1="${at}" y1="20" x2="${at}" y2="380"/><line x1="20" y1="${at}" x2="380" y2="${at}"/>`; }).join('');
+    const attributes = index === null
+        ? 'role="img" aria-label="Angle drawing with a given starting ray OA and vertex O."'
+        : `data-draw-index="${index}" tabindex="0" role="slider" aria-label="Draw angle for question ${index + 1}" aria-valuemin="0" aria-valuemax="180" aria-valuenow="${degrees ?? 0}" aria-valuetext="${degrees === null ? 'No second arm drawn' : `${degrees} degrees`}" aria-describedby="construction-hint feedback-${index}"`;
+    const guide = index === null ? '' : `<g data-drawing-guide hidden><g transform="translate(0 5)"><g transform="rotate(${-problem.start} 200 195)">${renderProtractorScale()}</g></g></g>`;
+    return `<svg class="geometry drawing-sheet${index === null ? '' : ' drawing-canvas'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" ${attributes}><g class="drawing-grid">${lines}</g>${guide}<g data-free-angle-drawing>${freeDrawingRays(problem.start, endpoint)}</g></svg>`;
 }
 
 function nearestAngleBenchmark(degrees) {
     return angleBenchmarks.reduce((nearest, candidate) => Math.abs(candidate - degrees) < Math.abs(nearest - degrees) ? candidate : nearest);
 }
 
-function makeAngleProblem(topic, variant) {
+function makeAngleProblem(topic, variant, targetDegrees = null) {
     const problem = { topic };
     switch (topic) {
         case 'compare':
@@ -121,6 +161,15 @@ function makeAngleProblem(topic, variant) {
             problem.answerLabel = 'Angle measure in degrees';
             problem.explanation = `Place the centre at vertex O and follow the ${problem.baseline === 'left' ? 'outer' : 'inner'} scale from its ${problem.baseline}-hand zero. ${topic === 'measure' ? 'The second arm crosses' : 'Mark'} ${problem.degrees}°. ${topic === 'construct' ? 'Draw the second ray from O through that mark.' : 'Each small tick interval is 1°.'}`;
             break;
+        case 'draw':
+            if (targetDegrees !== null && (!Number.isInteger(targetDegrees) || targetDegrees < 1 || targetDegrees > 180)) throw new Error('Use a whole-degree target from 1 to 180.');
+            problem.degrees = targetDegrees ?? (variant % 4 === 2 ? 90 : variant % 4 === 3 ? 180 : randInt(1, 179));
+            problem.answer = problem.degrees;
+            problem.start = [0, 30, 90, 150, 210, 300][variant % 6];
+            problem.drawing = null;
+            problem.prompt = `Draw a ${problem.degrees}° angle with vertex O, using OA as the starting ray. Draw the second ray on either side of OA.`;
+            problem.explanation = `One possible construction has a ${problem.degrees}° opening. Align the protractor's centre with O and its zero line with OA, mark ${problem.degrees}°, then draw ray OB through the mark. A reflected construction on the other side of OA is also valid.`;
+            break;
         case 'explain': {
             const questions = [
                 { prompt: "What should the protractor's centre mark line up with?", choices: ['The vertex', 'The tip of an arm', 'The 90° mark'], explanation: 'The vertex is where the rays meet. The protractor counts the turn from this same centre.' },
@@ -147,6 +196,7 @@ function renderProblemDiagram(problem, solution = false) {
         case 'estimate': return renderAngle(problem.degrees, { start: 15 });
         case 'measure': return renderProtractor(problem.degrees, problem.baseline, { showMeasure: solution });
         case 'construct': return renderProtractor(solution ? problem.degrees : null, problem.baseline, { showMeasure: solution });
+        case 'draw': return renderFreeDrawing(problem, { solution });
         default: return '';
     }
 }
@@ -161,16 +211,16 @@ function parseAngleNumber(response) {
 
 function gradeAngleAnswer(problem, response) {
     if (response === null || response === undefined || String(response).trim() === '') {
-        return { status: 'unanswered', message: problem.topic === 'construct' ? 'Place the second arm on the protractor, then submit.' : 'Choose or enter an answer, then submit.' };
+        return { status: 'unanswered', message: problem.topic === 'draw' ? 'Draw the second ray from O, then submit.' : problem.topic === 'construct' ? 'Place the second arm on the protractor, then submit.' : 'Choose or enter an answer, then submit.' };
     }
     let correct;
     if (problem.choices) {
         if (!problem.choices.some(([value]) => value === response)) return { status: 'invalid', message: 'Choose one of the listed answers.' };
         correct = response === problem.answer;
     } else {
-        const value = parseAngleNumber(String(response));
+        const value = typeof response === 'number' && Number.isFinite(response) && response >= 0 && response <= 180 ? response : parseAngleNumber(String(response));
         if (value === null || problem.topic === 'units' && !Number.isInteger(value)) return { status: 'invalid', message: problem.topic === 'units' ? 'Enter a whole number of angle units.' : 'Enter a number of degrees from 0 to 180.' };
-        correct = Math.abs(value - problem.answer) <= (problem.topic === 'construct' ? 2 : 0);
+        correct = !(problem.topic === 'draw' && value === 0) && Math.abs(value - problem.answer) <= (problem.topic === 'construct' || problem.topic === 'draw' ? 2 : 0);
     }
     return { status: correct ? 'correct' : 'incorrect', message: correct ? 'Correct.' : 'Needs correction. Review the explanation, then try again.' };
 }
@@ -185,10 +235,11 @@ function constructionAngleFromPoint(x, y, baseline) {
 function generateProblems() {
     if (!document.getElementById('angle-practice-form').reportValidity()) return;
     const selected = document.getElementById('question-type').value;
-    const topics = selected === 'mixed' ? Object.keys(topicNames) : [selected];
+    const topics = selected === 'mixed' ? Object.keys(topicNames).filter(topic => topic !== 'draw') : [selected];
     const count = Number(document.getElementById('num-questions').value);
+    const target = selected === 'draw' && document.getElementById('target-angle').value !== '' ? Number(document.getElementById('target-angle').value) : null;
     // Cycle skills and variants so mixed practice includes both protractor scales.
-    currentProblems = shuffle(Array.from({ length: count }, (_, index) => makeAngleProblem(topics[index % topics.length], Math.floor(index / topics.length))));
+    currentProblems = shuffle(Array.from({ length: count }, (_, index) => makeAngleProblem(topics[index % topics.length], Math.floor(index / topics.length), target)));
     renderAngleProblems();
     document.getElementById('worksheet-status').textContent = `Generated ${count} ${count === 1 ? 'question' : 'questions'}.`;
 }
@@ -200,7 +251,10 @@ function renderAngleProblems() {
         let controls = '';
         const feedback = `<div id="feedback-${index}" class="answer-feedback" aria-live="polite"></div>`;
         if (interactive) {
-            if (problem.topic === 'construct') {
+            if (problem.topic === 'draw') {
+                controls = `<p class="problem-note">Drag from O or click to place ray OB. Use the optional protractor to check your opening. A difference of up to 2° is accepted.</p><div class="drawing-tools"><button type="button" data-guide-index="${index}" aria-expanded="false">Show protractor</button><button type="button" data-clear-drawing="${index}">Clear drawing</button></div>${renderFreeDrawing(problem, { index })}`;
+                diagram = `<div class="print-only">${diagram}</div>`;
+            } else if (problem.topic === 'construct') {
                 controls = `<p class="problem-note">Place the second arm on the scale. Arrow keys also move the arm. A difference of up to 2° is accepted.</p>${renderProtractor(problem.constructed, problem.baseline, { constructionIndex: index })}`;
                 diagram = `<div class="print-only">${diagram}</div>`;
             } else if (problem.choices) {
@@ -233,6 +287,49 @@ function setConstructedAngle(svg, degrees) {
     svg.setAttribute('aria-valuenow', String(degrees));
     svg.setAttribute('aria-valuetext', `${degrees} degrees`);
     clearAngleFeedback(index);
+}
+
+function setFreeDrawing(svg, endpoint) {
+    const index = Number(svg.dataset.drawIndex);
+    const problem = currentProblems[index];
+    problem.drawing = endpoint;
+    svg.querySelector('[data-free-angle-drawing]').innerHTML = freeDrawingRays(problem.start, endpoint);
+    const degrees = endpoint ? drawingAngleFromPoint(endpoint.x, endpoint.y, problem.start) : null;
+    svg.setAttribute('aria-valuenow', String(degrees ?? 0));
+    svg.setAttribute('aria-valuetext', degrees === null ? 'No second arm drawn' : `${degrees} degrees`);
+    clearAngleFeedback(index);
+}
+
+function handleDrawingPointer(event) {
+    const svg = event.target.closest('svg[data-draw-index]');
+    if (!svg || event.type === 'pointermove' && !svg.hasPointerCapture(event.pointerId)) return;
+    if (event.type === 'pointerdown' && event.button !== 0) return;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    event.preventDefault();
+    if (event.type === 'pointerdown') { svg.setPointerCapture(event.pointerId); svg.focus(); }
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const distance = Math.hypot(point.x - 200, point.y - 200);
+    if (distance < 25) return;
+    const scale = Math.min(1, 170 / distance);
+    setFreeDrawing(svg, { x: 200 + (point.x - 200) * scale, y: 200 + (point.y - 200) * scale });
+}
+
+function handleDrawingKey(event) {
+    const svg = event.target.closest('svg[data-draw-index]');
+    if (!svg || !['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const problem = currentProblems[Number(svg.dataset.drawIndex)];
+    const current = problem.drawing ? drawingAngleFromPoint(problem.drawing.x, problem.drawing.y, problem.start) : 0;
+    const change = (event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 5 : 1);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 180 : Math.max(0, Math.min(180, current + change));
+    setFreeDrawing(svg, anglePoint(200, 200, 155, problem.start + next));
+}
+
+function updateDrawingSettings() {
+    const drawing = document.getElementById('question-type').value === 'draw';
+    document.getElementById('drawing-settings').hidden = !drawing;
+    document.getElementById('target-angle').disabled = !drawing;
 }
 
 function handleConstructionPointer(event) {
@@ -273,11 +370,16 @@ function submitAngleAnswers(event) {
     let correct = 0;
     let unanswered = 0;
     currentProblems.forEach((problem, index) => {
-        const response = problem.topic === 'construct' ? problem.constructed : document.getElementById(`answer-${index}`).value;
+        const response = problem.topic === 'draw' ? problem.drawing ? drawingAngleFromPoint(problem.drawing.x, problem.drawing.y, problem.start) : null : problem.topic === 'construct' ? problem.constructed : document.getElementById(`answer-${index}`).value;
         const result = gradeAngleAnswer(problem, response);
         const feedback = document.getElementById(`feedback-${index}`);
         feedback.className = `answer-feedback ${result.status}`;
         feedback.textContent = result.message;
+        if (problem.topic === 'draw' && response !== null) {
+            const measurement = document.createElement('p');
+            measurement.textContent = `Your drawing measures ${response}°. Target: ${problem.degrees}°.`;
+            feedback.appendChild(measurement);
+        }
         if (result.status === 'correct') correct++;
         if (result.status === 'unanswered') unanswered++;
         if (result.status === 'correct' || result.status === 'incorrect') {
@@ -302,15 +404,31 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('protractor-example').innerHTML = renderProtractor(70, 'left', { showMeasure: true });
     document.getElementById('angle-practice-form').addEventListener('submit', event => { event.preventDefault(); generateProblems(); });
     document.getElementById('practice-mode').addEventListener('change', renderAngleProblems);
+    document.getElementById('question-type').addEventListener('change', updateDrawingSettings);
     const form = document.getElementById('angle-answer-form');
     form.addEventListener('submit', submitAngleAnswers);
     form.addEventListener('pointerdown', handleConstructionPointer);
     form.addEventListener('pointermove', handleConstructionPointer);
     form.addEventListener('keydown', handleConstructionKey);
+    form.addEventListener('pointerdown', handleDrawingPointer);
+    form.addEventListener('pointermove', handleDrawingPointer);
+    form.addEventListener('keydown', handleDrawingKey);
     form.addEventListener('input', event => {
         if (event.target.id.startsWith('answer-')) clearAngleFeedback(Number(event.target.id.slice(7)));
     });
     form.addEventListener('click', event => {
+        const guide = event.target.closest('button[data-guide-index]');
+        const clear = event.target.closest('button[data-clear-drawing]');
+        if (guide) {
+            const svg = form.querySelector(`svg[data-draw-index="${guide.dataset.guideIndex}"]`);
+            const group = svg.querySelector('[data-drawing-guide]');
+            const visible = group.hasAttribute('hidden');
+            group.toggleAttribute('hidden', !visible);
+            guide.setAttribute('aria-expanded', String(visible));
+            guide.textContent = visible ? 'Hide protractor' : 'Show protractor';
+            return;
+        }
+        if (clear) { setFreeDrawing(form.querySelector(`svg[data-draw-index="${clear.dataset.clearDrawing}"]`), null); return; }
         const button = event.target.closest('button[data-match-index]');
         if (!button) return;
         const overlay = document.getElementById(`match-${button.dataset.matchIndex}`);
@@ -322,5 +440,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('close-key-btn').addEventListener('click', () => document.getElementById('answer-key-dialog').close());
     document.getElementById('print-key-btn').addEventListener('click', () => window.print());
     document.getElementById('print-btn').addEventListener('click', () => window.print());
+    const parameters = new URLSearchParams(window.location.search);
+    if (Object.hasOwn(topicNames, parameters.get('skill'))) document.getElementById('question-type').value = parameters.get('skill');
+    if (parameters.get('skill') === 'draw') document.querySelector('.worked-examples').open = false;
+    if (['worksheet', 'interactive'].includes(parameters.get('mode'))) document.getElementById('practice-mode').value = parameters.get('mode');
+    updateDrawingSettings();
     generateProblems();
 });

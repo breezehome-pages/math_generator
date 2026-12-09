@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 5 Area and Perimeter</title>
+    <link rel="stylesheet" href="practice_page_common.css">
+    <link rel="stylesheet" href="area_perimeter.css">
+    <script src="practice_page_common.js" defer></script>
+    <script src="area_perimeter.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <nav class="no-print"><a href="index.html" class="btn-home">Home</a></nav>
+        <h1>Grade 5 Area and Perimeter</h1>
+        <p class="introduction">Find the space inside a shape, measure its boundary, and explore how changing a shape affects each measurement.</p>
+        <details class="worked-examples no-print" open>
+            <summary>Learn with worked examples</summary>
+            <p><strong>Perimeter</strong> is the distance around the boundary, measured in units such as cm or m. <strong>Area</strong> is the space covered, measured in square units such as cm² or m².</p>
+            <div class="worked-grid">
+                <section>
+                    <h2>Rectangle: rows, columns, and boundary</h2>
+                    <div id="rectangle-example"></div>
+                    <p>Area = length × width = 6 × 4 = <strong>24 cm²</strong>.</p>
+                    <p>Perimeter = 6 + 4 + 6 + 4 = <strong>20 cm</strong>.</p>
+                </section>
+                <section>
+                    <h2>Parallelogram: cut and rearrange</h2>
+                    <div id="parallelogram-example"></div>
+                    <p>Cut off the shaded end triangle and slide it to the other end. This makes a rectangle with the same base, height, and area.</p>
+                    <p>Area = base × perpendicular height = 6 × 4 = <strong>24 cm²</strong>. Height meets the base at a right angle.</p>
+                </section>
+                <section>
+                    <h2>Triangle: half a parallelogram</h2>
+                    <div id="triangle-example"></div>
+                    <p>Two identical triangles fit together to make a parallelogram with base 6 cm and height 4 cm. The parallelogram's area is 24 cm².</p>
+                    <p>One triangle's area = base × height ÷ 2 = 6 × 4 ÷ 2 = <strong>12 cm²</strong>.</p>
+                </section>
+                <section>
+                    <h2>Same area, different perimeters</h2>
+                    <div id="comparison-example"></div>
+                    <p>Both rectangles cover <strong>24 cm²</strong>. A has perimeter 20 cm; B has perimeter 22 cm. The 6 cm × 4 cm shape needs less edging.</p>
+                </section>
+            </div>
+            <p class="curriculum-note">Ontario Grade 5 <a href="https://www.dcp.edu.gov.on.ca/en/curriculum/elementary-mathematics/grades/g5-math/strand-e/e2">E2.5 and E2.6</a>: develop area formulas through relationships among rectangles, parallelograms, and triangles; solve area problems; and show that shapes with the same area can have different perimeters. Rectangle perimeter and metric units support this work.</p>
+        </details>
+
+        <form id="area-practice-form" class="form-container no-print">
+            <div class="form-group">
+                <label for="practice-mode">Practice mode</label>
+                <select id="practice-mode">
+                    <option value="worksheet">Printable worksheet</option>
+                    <option value="interactive">Answer in the app</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="question-type">Skill to practise</label>
+                <select id="question-type">
+                    <option value="mixed">Mixed practice</option>
+                    <option value="rectangle">Rectangle area and perimeter</option>
+                    <option value="parallelogram">Parallelogram area</option>
+                    <option value="triangle">Triangle area</option>
+                    <option value="compare">Same area, different perimeters</option>
+                    <option value="design">Design a rectangle with the same area</option>
+                    <option value="context">Word problems</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="num-questions">Number of questions</label>
+                <input type="number" id="num-questions" min="1" max="30" step="1" value="12" required>
+            </div>
+            <div class="button-row">
+                <button type="submit" id="generate-btn">Generate</button>
+                <button type="button" id="answer-key-btn">Answer Key</button>
+                <button type="button" id="print-btn">Print</button>
+            </div>
+        </form>
+
+        <p class="print-header">Name ____________________ &nbsp; Date ____________________</p>
+        <p>Use the labelled dimensions. Show your calculations and include units. A dashed height line meets the base at a right angle.</p>
+        <p id="response-hint" class="no-print">Enter numbers in the answer boxes; units are provided. Rectangle designs use positive whole-number side lengths. More than one design can be correct.</p>
+        <p id="worksheet-status" class="no-print" role="status"></p>
+        <form id="area-answer-form" novalidate>
+            <div id="problem-grid"></div>
+            <div id="answer-actions" class="button-row no-print" hidden>
+                <button type="submit" id="submit-answers-btn">Submit answers</button>
+            </div>
+            <p id="answer-summary" class="no-print" role="status" hidden></p>
+        </form>
+        <dialog id="answer-key-dialog" aria-labelledby="answer-key-title">
+            <h2 id="answer-key-title">Grade 5 Area and Perimeter Answer Key</h2>
+            <div class="button-row no-print">
+                <button type="button" id="print-key-btn">Print answer key</button>
+                <button type="button" id="close-key-btn">Close</button>
+            </div>
+            <div id="answer-key-content"></div>
+        </dialog>
+    </main>
+</body>
+</html>

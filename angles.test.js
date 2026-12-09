@@ -101,3 +101,46 @@ test('all generated skills stay within Grade 5 scope and have consistent answers
         }
     }
 });
+
+test('phase 2 measures both sides of every rotated starting ray', () => {
+    for (const start of [0, 30, 90, 150, 210, 300]) {
+        for (const degrees of [1, 15, 37, 67, 90, 125, 179, 180]) {
+            for (const direction of [-1, 1]) {
+                const radians = (start + direction * degrees) * Math.PI / 180;
+                const x = 200 + 155 * Math.cos(radians), y = 200 - 155 * Math.sin(radians);
+                assert.equal(context.drawingAngleFromPoint(x, y, start), degrees);
+            }
+        }
+    }
+    assert.equal(context.drawingAngleFromPoint(200, 200, 0), null);
+    assert.equal(context.drawingAngleFromPoint(NaN, 100, 0), null);
+});
+
+test('phase 2 supports custom numerical targets and rejects values beyond Grade 5 scope', () => {
+    for (const degrees of [1, 37, 67, 90, 179, 180]) {
+        const problem = context.makeAngleProblem('draw', 3, degrees);
+        assert.equal(problem.degrees, degrees);
+        assert.equal(context.gradeAngleAnswer(problem, degrees).status, 'correct');
+        assert.equal(context.gradeAngleAnswer(problem, null).status, 'unanswered');
+        assert.equal(context.gradeAngleAnswer(problem, 0).status, 'incorrect');
+    }
+    for (const target of [-1, 0, 180.5, 181, NaN, Infinity]) assert.throws(() => context.makeAngleProblem('draw', 0, target));
+    const problem = context.makeAngleProblem('draw', 0, 67);
+    assert.equal(context.gradeAngleAnswer(problem, 65.1).status, 'correct');
+    assert.equal(context.gradeAngleAnswer(problem, 69.1).status, 'incorrect');
+});
+
+test('phase 2 worksheets start blank and solutions show the requested opening', () => {
+    for (let variant = 0; variant < 12; variant++) {
+        const problem = context.makeAngleProblem('draw', variant, 67);
+        assert.equal(problem.drawing, null);
+        const blank = context.renderFreeDrawing(problem);
+        const solution = context.renderFreeDrawing(problem, { solution: true });
+        assert.equal((blank.match(/class="moving-ray"/g) || []).length, 0);
+        assert.equal((solution.match(/class="moving-ray"/g) || []).length, 1);
+        assert.doesNotMatch(blank + solution, /NaN|Infinity|undefined/);
+        const ray = solution.match(/class="moving-ray"><line[^>]*x2="([^"]+)" y2="([^"]+)"/);
+        assert.ok(ray);
+        assert.equal(context.drawingAngleFromPoint(Number(ray[1]), Number(ray[2]), problem.start), 67);
+    }
+});

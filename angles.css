@@ -41,6 +41,13 @@ figcaption { text-align: center; font-weight: 600; }
 .match-button { padding: 10px 14px; background: #475569; font-size: 0.95rem; }
 .construction-canvas { touch-action: none; cursor: crosshair; border: 1px solid var(--border); border-radius: 8px; }
 .construction-canvas:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.drawing-entry { padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--group-bg); line-height: 1.6; }
+.drawing-entry a { color: var(--primary); font-weight: 600; }
+.drawing-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.drawing-tools button { padding: 10px 14px; background: #475569; font-size: 0.95rem; }
+.drawing-canvas { touch-action: none; cursor: crosshair; border: 1px solid var(--border); border-radius: 8px; }
+.drawing-canvas:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.drawing-grid { stroke: #e2e8f0; stroke-width: 0.6; }
 .student-answer { margin-top: 12px; }
 .student-answer label { display: block; margin-bottom: 6px; }
 .student-answer select, .student-answer input { width: 100%; }
@@ -71,8 +78,9 @@ figcaption { text-align: center; font-weight: 600; }
     .introduction { display: none; }
     #problem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .problem-card:has(.protractor) { grid-column: 1 / -1; }
+    .problem-card:has(.drawing-sheet) { grid-column: 1 / -1; }
     .geometry { break-inside: avoid; }
     body:has(#answer-key-dialog[open]) .container > :not(#answer-key-dialog) { display: none !important; }
-    #answer-key-dialog[open] { position: static; width: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: visible; }
+    #answer-key-dialog[open] { position: static; width: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: visible; outline: none; }
     #answer-key-dialog::backdrop { background: transparent; }
 }
